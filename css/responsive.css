@@ -1,0 +1,78 @@
+/* ==========================================================================
+   LOGSTREAM 50K — Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .app-shell {
+    padding: 12px 14px;
+  }
+
+  .search-input {
+    width: 210px;
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-group {
+    width: 100%;
+  }
+
+  .search-input-wrap {
+    flex: 1 1 180px;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .terminal-viewport {
+    height: 400px;
+  }
+
+  .bottom-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stream-actions,
+  .footer-telemetry {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .app-header {
+    padding: 10px 12px;
+  }
+
+  .terminal-header-row,
+  .log-row {
+    grid-template-columns: 52px 92px 64px 76px minmax(260px, 1fr);
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .terminal-viewport {
+    height: 340px;
+  }
+
+  .btn-jump-floating {
+    right: 12px;
+    bottom: 12px;
+    padding: 6px 12px;
+  }
+}

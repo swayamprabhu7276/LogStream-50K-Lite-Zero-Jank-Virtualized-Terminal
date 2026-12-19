@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGSTREAM 50K — Zero-Jank Virtualized Terminal</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">&gt;_</div>
+        <div>
+          <h1 class="brand-title">LOGSTREAM 50K <span class="brand-lite">(LITE)</span></h1>
+          <p class="brand-subtitle">ZERO-JANK VIRTUALIZED TERMINAL</p>
+        </div>
+      </div>
+
+      <div class="header-status-group">
+        <div class="status-pill" id="connection-status-pill">
+          <span class="status-dot" id="connection-dot"></span>
+          <span id="connection-status-text">Connected</span>
+        </div>
+
+        <div class="source-switcher" title="Developer generator source switcher">
+          <label for="source-select" class="source-label">Source:</label>
+          <select id="source-select" class="source-select" aria-label="Log generator source">
+            <option value="local">LOCAL GENERATOR</option>
+            <option value="external">EXTERNAL GENERATOR</option>
+          </select>
+        </div>
+
+        <div class="stream-badge is-live" id="stream-state-badge" role="status" aria-live="polite">
+          <span class="pulse-dot"></span>
+          <span id="stream-state-text">LIVE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Adapter Warning / Capability Banner (hidden unless needed) -->
+    <div class="adapter-banner is-hidden" id="adapter-banner" role="alert">
+      <span id="adapter-banner-text"></span>
+    </div>
+
+    <!-- Live Statistics Cards -->
+    <section class="stats-grid" aria-label="Live telemetry statistics">
+      <article class="stat-card">
+        <div class="stat-label">TOTAL LOGS</div>
+        <div class="stat-value" id="stat-total-logs">0</div>
+        <div class="stat-meta" id="stat-rate-meta">25 logs/sec stream</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-label">FILTERED COUNT</div>
+        <div class="stat-value" id="stat-filtered-count">0</div>
+        <div class="stat-meta" id="stat-filter-meta">All severities active</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-label">ACTIVE DOM NODES</div>
+        <div class="stat-value stat-value-accent" id="stat-dom-nodes">0 / 60</div>
+        <div class="stat-meta">Hard cap: 60 .log-row elements</div>
+      </article>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="toolbar-panel" aria-label="Log filtering and search controls">
+      <div class="filter-group" role="group" aria-label="Severity filters">
+        <button type="button" class="filter-btn is-active" data-level="INFO" aria-pressed="true">
+          <span class="level-dot level-dot-info"></span>INFO
+        </button>
+        <button type="button" class="filter-btn is-active" data-level="WARN" aria-pressed="true">
+          <span class="level-dot level-dot-warn"></span>WARN
+        </button>
+        <button type="button" class="filter-btn is-active" data-level="ERROR" aria-pressed="true">
+          <span class="level-dot level-dot-error"></span>ERROR
+        </button>
+        <button type="button" class="filter-btn is-active" data-level="DEBUG" aria-pressed="true">
+          <span class="level-dot level-dot-debug"></span>DEBUG
+        </button>
+        <button type="button" class="btn-secondary" id="btn-reset-filters">Reset Filters</button>
+      </div>
+
+      <div class="search-group">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search log messages... (press /)"
+            aria-label="Search log messages"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button
+            type="button"
+            id="btn-clear-search"
+            class="btn-icon is-hidden"
+            aria-label="Clear search"
+            title="Clear search"
+          >&times;</button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-regex-toggle"
+          class="btn-toggle"
+          aria-pressed="false"
+          title="Toggle Regular Expression search"
+        >.*</button>
+
+        <span class="match-counter" id="match-counter" aria-live="polite">0 matches</span>
+
+        <div class="nav-btn-group">
+          <button type="button" id="btn-prev-match" class="btn-secondary" disabled title="Previous Match (Shift+Enter)">
+            &uarr; Prev
+          </button>
+          <button type="button" id="btn-next-match" class="btn-secondary" disabled title="Next Match (Enter)">
+            &darr; Next
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="search-error-bar is-hidden" id="search-error-bar" role="alert">
+      <span id="search-error-text"></span>
+    </div>
+
+    <!-- Virtualized Terminal -->
+    <main class="terminal-panel">
+      <div class="terminal-header-row" aria-hidden="true">
+        <span class="col-hdr-idx">#</span>
+        <span class="col-hdr-time">TIMESTAMP</span>
+        <span class="col-hdr-level">LEVEL</span>
+        <span class="col-hdr-source">SOURCE</span>
+        <span class="col-hdr-msg">MESSAGE</span>
+      </div>
+
+      <div class="terminal-viewport-wrap">
+        <div
+          class="terminal-viewport"
+          id="terminal-viewport"
+          tabindex="0"
+          role="grid"
+          aria-label="Virtualized server logs"
+        >
+          <div class="virtual-spacer" id="virtual-spacer">
+            <div class="virtual-content" id="virtual-content" role="rowgroup"></div>
+          </div>
+        </div>
+
+        <div class="terminal-empty-state is-hidden" id="terminal-empty-state">
+          <p>No log records match the current severity or search filters.</p>
+        </div>
+
+        <button
+          type="button"
+          id="btn-floating-latest"
+          class="btn-jump-floating is-hidden"
+        >
+          &darr; Jump to Latest
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Stream Controls -->
+    <footer class="bottom-controls">
+      <div class="stream-actions">
+        <button type="button" id="btn-pause-stream" class="btn-primary">Pause Stream</button>
+        <button type="button" id="btn-resume-stream" class="btn-secondary" disabled>Resume Stream</button>
+        <button type="button" id="btn-bottom-latest" class="btn-secondary">Jump to Latest</button>
+      </div>
+
+      <div class="footer-telemetry">
+        <span class="autoscroll-indicator is-sticky" id="autoscroll-indicator">
+          Auto-scroll: ON
+        </span>
+        <span class="visible-range-text" id="visible-range-text">Rows 0–0 of 0</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
