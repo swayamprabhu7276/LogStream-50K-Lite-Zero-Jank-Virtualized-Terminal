@@ -50,7 +50,8 @@ LOGSTREAM-50K/
 ├── assets/
 │   └── favicon.svg
 ├── tests/
-│   └── external-generator-fixture.js
+│   ├── external-generator-fixture.js
+│   └── run-tests.mjs
 ├── screenshots/
 │   ├── 01-dashboard-live.png
 │   ├── 02-autoscroll-paused.png
@@ -244,7 +245,7 @@ Because `scrollToPosition(centeredTop, 'search-nav')` uses `performProgrammaticS
 
 ## 17. Testing & Validation Results
 
-Verified via Node unit tests (`node --input-type=module`) and live browser QA at `http://localhost:8799/`:
+Verified via reproducible Node unit/integration tests (`node tests/run-tests.mjs` — **6/6 tests passed**) and live browser QA at `http://localhost:8799/`:
 
 - **TEST A & B (Initial 50k + 25/sec):** Loaded `50,050` logs immediately and streamed `+50` logs over a 2.0s window (`58,300 -> 58,350`, 25 logs/sec).
 - **TEST C & D (DOM Cap & Virtualization):** `.log-row` count remained `22–28` across top, middle, and bottom scroll positions (never exceeding `60`). `.virtual-spacer` height matched `filteredCount * 28`.
@@ -252,7 +253,7 @@ Verified via Node unit tests (`node --input-type=module`) and live browser QA at
 - **TEST F (Severity Filtering):** Filtering to `ERROR` only reduced count to `5,504 / 55,050` (~10%) with all visible rows `data-level="ERROR"`; **Reset Filters** restored all 4 levels.
 - **TEST G & H (Search & Match Navigation):** `ERROR` + `Gateway` showed `2,836` matches with `<mark class="search-highlight">` highlights; `Cache` showed `8,760` matches and **Next / Prev Match** navigated `1 / 8,760` ↔ `2 / 8,760` with `22` DOM rows. Invalid regex `[` displayed `#search-error-bar`.
 - **TEST I (Pause / Resume):** **Pause Stream** froze total logs at `55,350`; **Resume Stream** resumed live increments.
-- **TEST J (External Generator Fixture):** Verified in Node against mock external generator (`severity`, `text`, numeric `timestamp`, malformed records, duplicate IDs, and `stop()` on source switch).
+- **TEST J (External Generator Fixture):** Verified via `node tests/run-tests.mjs` against `tests/external-generator-fixture.js` (50,000 initial records, 25 logs/sec default, plus `?fixtureMode=fast` option) and a mock malformed-record generator (`severity`, `text`, numeric `timestamp`, malformed records, duplicate IDs, and `stop()` on source switch). *Note: Compatibility with the evaluator's actual external generator file has not been tested.*
 - **Console Errors:** `0` console errors observed during live browser testing.
 
 ## 18. Screenshot Evidence

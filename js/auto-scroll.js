@@ -15,6 +15,7 @@ const BOTTOM_TOLERANCE_PX = 16;
 export function createAutoScroll({ viewportEl, onStickyChange }) {
   let isSticky = true;
   let programmaticDepth = 0;
+  let lastTouchY = null;
 
   function isAtBottom() {
     const maxScroll = viewportEl.scrollHeight - viewportEl.clientHeight;
@@ -101,9 +102,27 @@ export function createAutoScroll({ viewportEl, onStickyChange }) {
     }
   }
 
+  function handleTouchStart(event) {
+    if (event.touches && event.touches.length > 0) {
+      lastTouchY = event.touches[0].clientY;
+    }
+  }
+
+  function handleTouchMove(event) {
+    if (lastTouchY === null || !event.touches || event.touches.length === 0) return;
+    const currentY = event.touches[0].clientY;
+    // Finger moving downward scrolls the viewport upward
+    if (currentY - lastTouchY > 4 && isSticky) {
+      setSticky(false);
+    }
+    lastTouchY = currentY;
+  }
+
   viewportEl.addEventListener('scroll', handleScroll, { passive: true });
   viewportEl.addEventListener('wheel', handleWheel, { passive: true });
   viewportEl.addEventListener('keydown', handleKeyDown);
+  viewportEl.addEventListener('touchstart', handleTouchStart, { passive: true });
+  viewportEl.addEventListener('touchmove', handleTouchMove, { passive: true });
 
   function getState() {
     return {
@@ -116,6 +135,8 @@ export function createAutoScroll({ viewportEl, onStickyChange }) {
     viewportEl.removeEventListener('scroll', handleScroll);
     viewportEl.removeEventListener('wheel', handleWheel);
     viewportEl.removeEventListener('keydown', handleKeyDown);
+    viewportEl.removeEventListener('touchstart', handleTouchStart);
+    viewportEl.removeEventListener('touchmove', handleTouchMove);
   }
 
   return {
